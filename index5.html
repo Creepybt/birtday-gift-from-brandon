@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Happy Birthday Kay-Greenly 🎉</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #ff9a9e, #fad0c4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 20px;
+      overflow: hidden;
+    }
+
+    .card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 20px;
+      padding: 30px 22px;
+      max-width: 600px;
+      width: 100%;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.15);
+      animation: fadeIn 1.5s ease;
+    }
+
+    h1 {
+      font-size: 2rem;
+      color: #ff4f70;
+      margin-bottom: 16px;
+    }
+
+    p {
+      font-size: 1rem;
+      line-height: 1.6;
+      color: #444;
+      min-height: 140px;
+      white-space: pre-wrap;
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      background: #ff4f70;
+      margin-left: 4px;
+      animation: blink 1s infinite;
+    }
+
+    .heart {
+      font-size: 2rem;
+      margin-top: 16px;
+      animation: pulse 1.5s infinite;
+    }
+
+    .confetti-btn {
+      margin-top: 20px;
+      padding: 12px 24px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 999px;
+      background: #ff4f70;
+      color: white;
+      cursor: pointer;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .confetti-btn:active {
+      transform: scale(0.95);
+      box-shadow: 0 6px 12px rgba(0, 0, 0, 0.2);
+    }
+
+    .confetti-btn.hidden {
+      display: none;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.2); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes blink {
+      0%, 50%, 100% { opacity: 1; }
+      25%, 75% { opacity: 0; }
+    }
+
+    canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+
+    @media (min-width: 600px) {
+      h1 { font-size: 2.4rem; }
+      p { font-size: 1.05rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="confetti"></canvas>
+
+  <div class="card">
+    <h1>🎉 Happy Birthday, Kay-Greenly 🎉</h1>
+    <p id="typewriter"></p><span class="cursor"></span>
+    <div class="heart">💖</div>
+    <button class="confetti-btn" id="confettiBtn">Tap to Start Confetti 🎉</button>
+  </div>
+
+  <script>
+    // TYPEWRITER MESSAGE
+    const message = `Even though we’re in different countries, I couldn’t let today pass without wishing you well.
+I hope your day is full of genuine smiles, good energy, and moments that make you feel appreciated.
+Wishing you happiness, peace, and a really good year ahead.`;
+
+    const textElement = document.getElementById("typewriter");
+    let index = 0;
+    const speed = 35;
+
+    function typeWriter() {
+      if (index < message.length) {
+        textElement.textContent += message.charAt(index);
+        index++;
+        setTimeout(typeWriter, speed);
+      }
+    }
+
+    typeWriter();
+
+    // CONFETTI SETUP
+    const canvas = document.getElementById("confetti");
+    const ctx = canvas.getContext("2d");
+    let confettiRunning = false;
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    resizeCanvas();
+    window.addEventListener("resize", resizeCanvas);
+
+    const confettiPieces = [];
+    const colors = ["#ff4f70", "#ffd166", "#06d6a0", "#4dabf7", "#845ec2"];
+
+    class Confetti {
+      constructor() {
+        this.x = Math.random() * canvas.width;
+        this.y = Math.random() * canvas.height - canvas.height;
+        this.size = Math.random() * 8 + 4;
+        this.speed = Math.random() * 3 + 2;
+        this.color = colors[Math.floor(Math.random() * colors.length)];
+        this.rotation = Math.random() * 360;
+        this.spin = Math.random() * 6 - 3;
+      }
+      update() {
+        this.y += this.speed;
+        this.rotation += this.spin;
+        if (this.y > canvas.height) {
+          this.y = -20;
+          this.x = Math.random() * canvas.width;
+        }
+      }
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.rotation * Math.PI / 180);
+        ctx.fillStyle = this.color;
+        ctx.fillRect(-this.size / 2, -this.size / 2, this.size, this.size);
+        ctx.restore();
+      }
+    }
+
+    function startConfetti() {
+      if (confettiRunning) return;
+      confettiRunning = true;
+
+      for (let i = 0; i < 150; i++) {
+        confettiPieces.push(new Confetti());
+      }
+
+      document.getElementById("confettiBtn").classList.add("hidden");
+      animateConfetti();
+    }
+
+    function animateConfetti() {
+      if (!confettiRunning) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      confettiPieces.forEach(p => {
+        p.update();
+        p.draw();
+      });
+      requestAnimationFrame(animateConfetti);
+    }
+
+    document
+      .getElementById("confettiBtn")
+      .addEventListener("click", startConfetti);
+  </script>
+
+</body>
+</html>
